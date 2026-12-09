@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario del taller</title>
+<meta name="claude:search" content="Formulario interactivo en español para preparar un taller sobre edición de videos con Edits y calendarios de contenido con Claude. La persona responde seis secciones paso a paso, ve su progreso, y al final envía, copia o descarga sus respuestas. Diseño limpio de una columna con barra de progreso por sección, como un cuaderno de trabajo o cuestionario de diagnóstico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and encouraging: a client filling in her plan
+   IDEA a workshop workbook: six tabbed chapters, each page a set of written prompts
+   PICTURE the six-chapter progress strip in the magenta band, filling as she writes
+   COLOUR white ground, ink plum-black, magenta field #d6286b, tangerine accent #ff9a1f
+   TYPE Sora 600/700 display + Inter text
+   LAYOUT band with title and progress strip; one calm column of questions; phone stacks the strip into a scroller */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141018);--ink:light-dark(#1d1724,#f3edf5);--soft:light-dark(#6b6075,#b7abc0);--line:light-dark(#e6dfea,#2e2636);--card:light-dark(#fbf8fc,#1c1622);--mag:#d6286b;--magd:light-dark(#b81f59,#ff5c95);--acc:#ff9a1f;--ok:light-dark(#18805a,#4fd19b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{background:var(--mag);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) 22px}
+.wrap{max-width:820px;margin:0 auto}
+.band h1{font-size:clamp(32px,5vw,46px);text-wrap:balance}
+.band p{margin:10px 0 0;max-width:60ch;color:#ffe6ef}
+.total{display:flex;align-items:baseline;gap:10px;margin-top:22px;font-weight:600}
+.total b{font:700 clamp(30px,4vw,40px) Sora,sans-serif}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.chip{appearance:none;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:10px 10px 12px;text-align:left;cursor:pointer;font:500 13px/1.25 Inter,sans-serif;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.chip:hover{background:rgba(255,255,255,.22)}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip.on{background:#fff;color:#7d1240}
+.chip .n{font:700 15px Sora,sans-serif}
+.meter{height:6px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+.chip.on .meter{background:#f6d3e0}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.main{padding:28px max(5vw,16px) 40px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:26px}
+label.f{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--magd);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 22%,transparent)}
+textarea{resize:vertical;min-height:84px;overflow:hidden}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:8px}
+.sec-head h2{font-size:clamp(26px,3.4vw,34px)}
+.sec-head small{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.q{padding:20px 0;border-bottom:1px solid var(--line)}
+.q-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:10px}
+.q-top h3{font:600 17px/1.4 Inter,sans-serif;letter-spacing:0}
+.st{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--card);color:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.st.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pick{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:40px;font:500 14px Inter,sans-serif;cursor:pointer}
+.pick:hover{border-color:var(--magd)}
+.pick.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.pick:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:12px 20px;min-height:48px;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn.pri:hover{background:#b81f59;border-color:#b81f59}
+.btn[hidden]{display:none}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.saved{font-size:13px;color:var(--soft);margin-top:14px;min-height:20px}
+.done{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:22px}
+.done h3{font-size:22px;margin-bottom:6px}
+.done .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.done a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.miss{margin:14px 0 0;padding-left:20px;color:var(--soft);font-size:15px}
+.miss button{appearance:none;border:0;background:none;color:var(--magd);font:inherit;text-decoration:underline;cursor:pointer;padding:2px 0;text-align:left}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 28px}
+@media(max-width:760px){.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.chip{flex:0 0 132px;scroll-snap-align:start}}
+@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}.q-top{flex-direction:column;gap:6px}.nav .btn{flex:1 1 140px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Cuestionario para preparar tu taller</h1>
+    <p>Responde con calma y con tus propias palabras. Tus respuestas se guardan solas en este dispositivo, así que puedes salir y volver cuando quieras.</p>
+    <div class="total"><b id="pct">0%</b><span id="cnt">0 de 0 preguntas respondidas</span></div>
+    <nav class="strip" id="strip" aria-label="Secciones"></nav>
+  </div>
+</header>
+<main class="main">
+  <div class="wrap">
+    <div class="who">
+      <div><label class="f" for="nombre">Tu nombre</label><input type="text" id="nombre" autocomplete="name"></div>
+      <div><label class="f" for="contacto">Correo o WhatsApp (opcional)</label><input type="text" id="contacto"></div>
+    </div>
+    <section id="sec" aria-live="polite"></section>
+    <div class="nav">
+      <button class="btn" id="prev" type="button">Anterior</button>
+      <button class="btn pri" id="next" type="button">Siguiente sección</button>
+    </div>
+    <div class="saved" id="saved"></div>
+    <div id="done"></div>
+  </div>
+</main>
+<footer class="foot">Desarrollado por Mercadeo MRR LLC</footer>
+<script>
+{
+const S=[
+{t:"Conocimiento y experiencia",q:[
+["¿Cuánto tiempo llevas utilizando Edits?",["Menos de 3 meses","3 a 6 meses","6 a 12 meses","Más de un año"]],
+["¿Qué tipo de videos sabes editar?"],
+["¿Sabes crear carruseles completos desde cero?",["Sí","Más o menos","Todavía no"]],
+["¿Qué funciones de Edits dominas y cuáles todavía estás aprendiendo?"],
+["¿Qué experiencia tienes utilizando Claude?"],
+["¿Ya has utilizado Claude para crear calendarios de contenido?",["Sí","Algunas veces","Todavía no"]],
+["¿Has aplicado este sistema en tu propia cuenta o con clientes?",["En mi cuenta","Con clientes","En ambas","Todavía no"]]]},
+{t:"Contenido del taller",q:[
+["¿Qué resultado concreto podrá conseguir una persona al terminar el taller?"],
+["¿A quién va dirigido: emprendedores, creadores de contenido, dueños de negocios o principiantes?",["Emprendedores","Creadores de contenido","Dueños de negocios","Principiantes"],1],
+["¿Qué aprenderán exactamente en el módulo de Edits?"],
+["¿Qué aprenderán en el módulo de Claude?"],
+["¿Enseñarás a programar publicaciones directamente desde Instagram u otra plataforma?",["Sí, desde Instagram","Sí, con otra plataforma","No"]],
+["¿Será en vivo, grabado o una combinación?",["En vivo","Grabado","Una combinación"]],
+["¿Incluirás plantillas, prompts, ejercicios o recursos descargables?",["Plantillas","Prompts","Ejercicios","Recursos descargables"],1]]},
+{t:"Validación y autoridad",q:[
+["¿Has enseñado estas herramientas anteriormente?",["Sí","No"]],
+["¿Has ayudado a otras personas a mejorar su contenido?",["Sí","No"]],
+["¿Tienes ejemplos de videos o carruseles creados por ti?",["Sí","Algunos","Todavía no"]],
+["¿Tienes resultados propios o de clientes que puedas mostrar?",["Sí","Algunos","Todavía no"]],
+["¿Qué preguntas o dificultades suelen tener las personas sobre estas herramientas?"]]},
+{t:"Producción y tecnología",q:[
+["¿Sabes grabar la pantalla de tu celular o computadora?",["Sí","Solo del celular","Solo de la computadora","No"]],
+["¿Sabes grabar y editar tutoriales con voz en off?",["Sí","Más o menos","No"]],
+["¿Sabes crear presentaciones o materiales descargables?",["Sí","Más o menos","No"]],
+["¿Dónde alojarás el taller: Zoom, Google Meet, Hotmart u otra plataforma?",["Zoom","Google Meet","Hotmart","Otra plataforma"]],
+["¿Cómo entregarás las grabaciones y materiales?"],
+["¿Tienes una computadora, celular y conexión adecuados para impartirlo?",["Sí","Me falta algo"]]]},
+{t:"Marca y ventas",q:[
+["¿Tienes nombre para el taller?",["Sí","Todavía no"]],
+["¿Tienes logo e identidad visual?",["Sí","En proceso","Todavía no"]],
+["¿En qué redes sociales lo promocionarás?",["Instagram","TikTok","Facebook","YouTube","WhatsApp"],1],
+["¿Cuántos seguidores tienes y qué interacción recibe tu contenido?"],
+["¿Has vendido cursos, talleres o productos digitales anteriormente?",["Sí","No"]],
+["¿Tienes pasarela de pago configurada? ¿Cuál?",["Sí","Todavía no"]],
+["¿Cómo entregarás el acceso después de la compra?"],
+["¿Qué precio tienes pensado para el taller?"]]},
+{t:"Lanzamiento y compromiso",q:[
+["¿En qué fecha te gustaría lanzar?"],
+["¿Cuántas personas quieres conseguir en tu primera edición?"],
+["¿Cuánto tiempo puedes dedicar semanalmente a preparar y promocionar el taller?",["Menos de 5 horas","5 a 10 horas","Más de 10 horas"]],
+["¿Estás dispuesta a promocionarlo consistentemente durante al menos 90 días?",["Sí","Tengo dudas","No"]],
+["¿Estás dispuesta a aparecer en videos demostrando lo que enseñas?",["Sí","Tengo dudas","No"]],
+["¿Qué es lo que más te preocupa de lanzar este producto?"]]},
+{t:"Información adicional",extra:1,q:[
+["Cuéntanos cualquier otra cosa que quieras que sepamos sobre ti, tu idea o el taller."]]}
+];
+// Solo si la página se aloja fuera de Apps Script: URL de la aplicación web (termina en /exec)
+const URL_SCRIPT="PEGAR_URL_APPS_SCRIPT_AQUI";
+const KEY="cuestionario-taller-v1";
+const TOTAL=S.reduce((a,s)=>a+s.q.length,0);
+let st={a:{},cur:0,nombre:"",contacto:"",sent:false,id:""};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const k=(i,j)=>i+"-"+j;
+const val=(i,j)=>(st.a[k(i,j)]||"").trim();
+const answered=i=>S[i].q.filter((_,j)=>val(i,j)).length;
+
+function load(init){
+  try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(st,JSON.parse(raw))}catch(e){}
+  if(init&&init.a)Object.assign(st,init);
+  if(!(st.cur>=0&&st.cur<S.length))st.cur=0;
+  if(!st.id)st.id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+}
+let tmr;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  clearTimeout(tmr);
+  const d=new Date();
+  $("saved").textContent="Guardado en este dispositivo a las "+d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"});
+}
+window.claude?.hot?.snapshot?.(()=>st);
+
+function strip(){
+  $("strip").innerHTML=S.map((s,i)=>{const n=answered(i),p=Math.round(n/s.q.length*100);
+    return `<button type="button" class="chip${i===st.cur?" on":""}" data-i="${i}" aria-current="${i===st.cur?"step":"false"}"><span><span class="n">${s.extra?"+":i+1}</span> ${esc(s.t)}</span><span class="meter" aria-hidden="true"><i style="width:${p}%"></i></span></button>`}).join("");
+  const n=S.reduce((a,_,i)=>a+answered(i),0);
+  $("pct").textContent=Math.round(n/TOTAL*100)+"%";
+  $("cnt").textContent=n+" de "+TOTAL+" preguntas respondidas";
+}
+
+function grow(t){t.style.height="auto";t.style.height=(t.scrollHeight+3)+"px"}
+
+function render(){
+  const i=st.cur,s=S[i];
+  $("sec").innerHTML=`<div class="sec-head"><h2>${s.extra?"":(i+1)+". "}${esc(s.t)}</h2><small id="secc"></small></div>`+
+    s.q.map(([q,picks,multi],j)=>{const id="r"+k(i,j),v=st.a[k(i,j)]||"";
+      return `<div class="q"><div class="q-top"><h3><label for="${id}">${esc(q)}</label></h3>${s.extra?"":`<span class="st" id="s${id}"></span>`}</div>`+
+      (picks?`<div class="picks" role="group" aria-label="Opciones rápidas">${picks.map(p=>`<button type="button" class="pick" data-q="${j}" data-m="${multi?1:0}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:"")+
+      `<textarea id="${id}" data-q="${j}" rows="3" placeholder="${picks?"Elige una opción y, si quieres, explica con más detalle":"Escribe tu respuesta aquí"}">${esc(v)}</textarea></div>`}).join("")+
+    (s.extra?`<p class="note">Cuando termines, pulsa “Enviar mis respuestas”. Puedes volver a cualquier sección antes de enviar.</p>`:"");
+  document.querySelectorAll("#sec textarea").forEach(grow);
+  marks();
+  $("prev").hidden=i===0;
+  $("next").textContent=s.extra?"Enviar mis respuestas":(i===S.length-2?"Ir a información adicional":"Siguiente sección");
+  strip();
+}
+
+function marks(){
+  const i=st.cur,s=S[i];
+  s.q.forEach(([q,picks,multi],j)=>{
+    const v=val(i,j),b=$("sr"+k(i,j));
+    if(b){b.textContent=v?"Respondida":"Sin responder";b.className="st"+(v?" ok":"")}
+    document.querySelectorAll(`.pick[data-q="${j}"]`).forEach(p=>{
+      const t=p.dataset.p,on=multi?v.split(/[,.]\s*/).includes(t):(v===t||v.startsWith(t+". "));
+      p.classList.toggle("on",on);p.setAttribute("aria-pressed",on)});
+  });
+  if(!s.extra)$("secc").textContent=answered(i)+" de "+s.q.length+" respondidas";
+}
+
+function pick(j,t,multi){
+  const i=st.cur,s=S[i],ta=$("r"+k(i,j));let v=ta.value;
+  if(multi){
+    const m=v.match(/^([^.]*)(\.\s*[\s\S]*)?$/),head=(m?m[1]:v),rest=(m&&m[2])||"";
+    let parts=head.split(/,\s*/).map(x=>x.trim()).filter(x=>x&&s.q[j][1].includes(x));
+    const other=head.split(/,\s*/).map(x=>x.trim()).filter(x=>x&&!s.q[j][1].includes(x));
+    parts=parts.includes(t)?parts.filter(x=>x!==t):parts.concat(t);
+    const opts=s.q[j][1].filter(x=>parts.includes(x));
+    v=[...opts,...other].join(", ")+rest;
+  }else{
+    const cur=s.q[j][1].find(p=>v===p||v.startsWith(p+". "));
+    const rest=cur?v.slice(cur.length).replace(/^\.\s*/,""):v.trim();
+    v=cur===t?rest:(rest?t+". "+rest:t);
+  }
+  ta.value=v;st.a[k(i,j)]=v;grow(ta);save();marks();strip();ta.focus();
+}
+
+function textOut(){
+  const d=new Date();
+  let o="CUESTIONARIO PARA PREPARAR EL TALLER\n";
+  o+="Nombre: "+(st.nombre.trim()||"(sin nombre)")+"\n";
+  if(st.contacto.trim())o+="Contacto: "+st.contacto.trim()+"\n";
+  o+="Fecha: "+d.toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"})+"\n";
+  S.forEach((s,i)=>{
+    o+="\n"+(s.extra?"":(i+1)+". ")+s.t.toUpperCase()+"\n";
+    s.q.forEach(([q],j)=>{o+=(s.extra?"":"\n"+q+"\n")+(val(i,j)||"(Sin responder)")+"\n"});
+  });
+  return o;
+}
+
+function enviarHoja(){
+  return new Promise(res=>{
+    const respuestas={};
+    S.forEach((s,i)=>s.q.forEach(([q],j)=>{respuestas[s.extra?"Información adicional":q]=val(i,j)}));
+    const n=S.reduce((a,_,i)=>a+(S[i].extra?0:answered(i)),0);
+    const datos={id:st.id,nombre:st.nombre.trim(),contacto:st.contacto.trim(),progreso:n+" de "+(TOTAL-1),respuestas};
+    // Servido por Apps Script: envío directo a la hoja
+    const gsr=window.google&&google.script&&google.script.run;
+    if(gsr){gsr.withSuccessHandler(()=>res(true)).withFailureHandler(()=>res(false)).guardar(datos);return}
+    // Página alojada en otro sitio: envío por formulario a la URL /exec
+    if(!/^https:\/\/script\.google\.com\//.test(URL_SCRIPT))return res(false);
+    const name="envio"+Date.now();
+    const ifr=document.createElement("iframe");ifr.name=name;ifr.hidden=true;
+    const f=document.createElement("form");f.method="POST";f.action=URL_SCRIPT;f.target=name;f.hidden=true;
+    const inp=document.createElement("input");inp.type="hidden";inp.name="datos";inp.value=JSON.stringify(datos);f.append(inp);
+    let ok=false;const fin=v=>{if(ok)return;ok=true;res(v);setTimeout(()=>{ifr.remove();f.remove()},2000)};
+    ifr.onload=()=>fin(true);setTimeout(()=>fin(true),8000);
+    document.body.append(ifr,f);f.submit();
+  });
+}
+async function finish(){
+  const missing=[];S.forEach((s,i)=>{if(!s.extra)s.q.forEach(([q],j)=>{if(!val(i,j))missing.push([i,q])})});
+  const txt=textOut();
+  const btn=$("next");btn.disabled=true;btn.textContent="Enviando…";
+  const cloud=(await enviarHoja())?"ok":"";
+  btn.disabled=false;btn.textContent="Enviar mis respuestas";
+  st.sent=true;save();
+  const wa="https://wa.me/?text="+encodeURIComponent(txt.length>3500?txt.slice(0,3500)+"\n…(continúa en el texto copiado)":txt);
+  $("done").innerHTML=`<div class="done" role="status"><h3>${cloud==="ok"?"¡Listo! Tus respuestas fueron enviadas":"¡Listo! Ahora envía tus respuestas"}</h3>
+  <p style="margin:0">${cloud==="ok"?"Ya nos llegaron. Si cambias algo y vuelves a enviar, se actualizan solas. También puedes guardar una copia para ti.":"Copia tus respuestas y pégalas en un mensaje o correo, o ábrelas directamente en WhatsApp."}</p>
+  <div class="row"><button class="btn pri" id="copy" type="button">Copiar mis respuestas</button><a class="btn" href="${wa}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn" id="dl" download="respuestas-taller.txt" href="#">Descargar archivo</a></div>
+  <p class="note" id="cmsg"></p>
+  ${missing.length?`<p class="note" style="margin-top:14px">Te quedan ${missing.length} ${missing.length===1?"pregunta":"preguntas"} sin responder. Puedes completarlas y volver a enviar:</p><ul class="miss">${missing.slice(0,8).map(([i,q])=>`<li><button type="button" data-go="${i}">${esc(q)}</button></li>`).join("")}${missing.length>8?`<li>y ${missing.length-8} más</li>`:""}</ul>`:""}</div>`;
+  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("cmsg").textContent="Copiado. Ahora pégalo en tu mensaje."}catch(e){$("cmsg").textContent="No se pudo copiar automáticamente. Usa el botón de WhatsApp o descarga el archivo."}};
+  $("dl").href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  $("done").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function go(i){st.cur=i;save();render();$("sec").scrollIntoView({behavior:"smooth",block:"start"})}
+
+function start(init){
+  load(init);
+  $("nombre").value=st.nombre||"";$("contacto").value=st.contacto||"";
+  render();
+  $("strip").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)go(+b.dataset.i)});
+  $("sec").addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA")return;st.a[k(st.cur,+t.dataset.q)]=t.value;grow(t);save();marks();strip()});
+  $("sec").addEventListener("click",e=>{const b=e.target.closest(".pick");if(b)pick(+b.dataset.q,b.dataset.p,b.dataset.m==="1")});
+  $("nombre").addEventListener("input",e=>{st.nombre=e.target.value;save()});
+  $("contacto").addEventListener("input",e=>{st.contacto=e.target.value;save()});
+  $("prev").onclick=()=>{if(st.cur>0)go(st.cur-1)};
+  $("next").onclick=()=>{if($("next").disabled)return;if(S[st.cur].extra)finish();else go(st.cur+1)};
+  $("done").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+  document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea"))return;if(e.key==="ArrowRight"&&st.cur<S.length-1)go(st.cur+1);if(e.key==="ArrowLeft"&&st.cur>0)go(st.cur-1)});
+}
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
